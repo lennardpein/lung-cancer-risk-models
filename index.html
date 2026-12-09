@@ -40,6 +40,9 @@ a { color: var(--t); }
 /* inputs */
 .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
 @media (max-width: 720px) { .inputs { grid-template-columns: 1fr; } }
+.group + .group { border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 10px; }
+.group h4 { font-size: 13px; font-weight: 650; margin: 0 0 8px; color: var(--fg); }
+.gnote { font-weight: 400; color: var(--muted); margin-left: 6px; }
 .ctl label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--fg2); }
 .ctl label b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .ctl input[type=range] { width: 100%; margin: 2px 0 8px; accent-color: var(--fg2); }
@@ -121,8 +124,9 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
 
   <h2>Set the inputs</h2>
   <div class="card">
-    <div class="inputs" id="inputs"></div>
-    <div class="legendline"><span class="tag t">T</span> used by Tammemägi &nbsp; <span class="tag h">H</span> used by HUNT</div>
+    <div class="group"><h4>Both models <span class="gnote">one setting, used by both</span></h4><div class="inputs" id="inputs-th"></div></div>
+    <div class="group"><h4><span class="key" style="background:var(--t)"></span>Tammemägi only</h4><div class="inputs" id="inputs-t"></div></div>
+    <div class="group"><h4><span class="key" style="background:var(--h)"></span>HUNT only</h4><div class="inputs" id="inputs-h"></div></div>
     <div class="results">
       <div class="res" style="--c:var(--t)">
         <div class="name">Tammemägi 2011, 6-year risk</div>
@@ -168,6 +172,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <ul class="notes">
     <li><b>HUNT formula:</b> the 2022 correction's. The original supplement left out the +1 inside the logs and rounded the coefficients, and the original paper's worked examples used base-10 logs.</li>
     <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here.</li>
+    <li><b>Shared inputs</b> are defined the same way in both papers, so one setting drives both models: sex, age, cigarettes a day, years smoked, BMI, and years since quitting (0 = still smoking; Tammemägi counts someone as a former smoker after 1 year).</li>
     <li><b>Cigarettes a day means the same in both:</b> the usual (HUNT: "How many cigarettes do you or did you usually smoke daily?") or average (Tammemägi) number a day while smoking, for current and former smokers. Cigars and pipes don't count in either. Both compute pack-years as cigarettes a day × years ÷ 20 (<a href="https://hunt-db.medisin.ntnu.no/hunt-db/">HUNT databank</a>, variable SmoPackYrs). Tammemägi uses cigarettes a day only through pack-years; HUNT uses it twice.</li>
     <li><b>Small differences:</b> HUNT counts only years of <i>daily</i> smoking. For people who were also in the earlier HUNT1 survey (1984–86), HUNT's pack-years add up both surveys' amounts, while its cigarettes a day is the HUNT2 answer only. Here a single amount is used for the whole smoking history, so the two definitions coincide.</li>
     <li><b>Tammemägi:</b> a former smoker is someone who quit at least 1 year ago. Its sex term interacts with FEV<sub>1</sub>.</li>
@@ -236,14 +241,10 @@ const maxYrs = q => Math.max(1, q.age - 8 - q.quit);
 const fmt = v => v >= 100 ? Math.round(v).toLocaleString("en-US") : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2);
 const per = r => r * 1e5;
 
-function tags(m) {
-  return (m.includes("t") ? '<span class="tag t">T</span>' : "") + (m.includes("h") ? '<span class="tag h">H</span>' : "");
-}
-const box = $("inputs");
 INPUTS.forEach(inp => {
   const d = document.createElement("div"); d.className = "ctl";
   const lab = document.createElement("label");
-  const nm = document.createElement("span"); nm.innerHTML = inp.name.replace("FEV1", "FEV<sub>1</sub>") + " " + tags(inp.m);
+  const nm = document.createElement("span"); nm.innerHTML = inp.name.replace("FEV1", "FEV<sub>1</sub>");
   lab.appendChild(nm);
   if (inp.type === "range") { const b = document.createElement("b"); b.id = inp.key + "_v"; lab.appendChild(b); }
   d.appendChild(lab);
@@ -264,7 +265,7 @@ INPUTS.forEach(inp => {
     s.onchange = () => { p[inp.key] = +s.value; update(); };
     d.appendChild(s);
   }
-  box.appendChild(d);
+  $("inputs-" + inp.m).appendChild(d);
 });
 // chart input picker
 INPUTS.forEach(inp => {
