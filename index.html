@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lung cancer risk: Tammemägi 2011 vs. HUNT</title>
+<meta name="description" content="Two lung cancer risk models side by side: Tammemägi et al. 2011 (Model 2) and the HUNT Lung Cancer Model (Markaki et al. 2018).">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fcfcfb; --fg: #0b0b0b; --fg2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.12); --card: #ffffff;
+  --t: #2a78d6; --h: #eb6834;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a19; --fg: #f0efec; --fg2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #4a4a46; --border: rgba(255,255,255,0.12); --card: #222221;
+    --t: #3987e5; --h: #d95926;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; }
+h2 { font-size: 18px; margin: 36px 0 10px; }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+p, li { color: var(--fg2); }
+ul { padding-left: 20px; margin: 6px 0; }
+li { margin: 3px 0; }
+b, strong { color: var(--fg); }
+a { color: var(--t); }
+.lead { margin: 0 0 8px; }
+.models { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .models { grid-template-columns: 1fr; } }
+.key { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+
+/* inputs */
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+@media (max-width: 720px) { .inputs { grid-template-columns: 1fr; } }
+.ctl label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--fg2); }
+.ctl label b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.ctl input[type=range] { width: 100%; margin: 2px 0 8px; accent-color: var(--fg2); }
+.ctl select { width: 100%; margin: 4px 0 8px; font: inherit; font-size: 14px; padding: 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+.tag { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 0 5px; margin-left: 4px; color: #fff; vertical-align: 1px; }
+.tag.t { background: var(--t); } .tag.h { background: var(--h); }
+.seg { display: flex; gap: 4px; margin: 4px 0 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--card); color: var(--fg); cursor: pointer; }
+button:hover { background: var(--grid); }
+button[aria-pressed="true"] { border-color: var(--fg2); font-weight: 600; }
+.legendline { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* results */
+.results { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 0; }
+.res { border-top: 3px solid var(--c); padding-top: 8px; }
+.res .name { font-size: 13px; color: var(--fg2); }
+.res .big { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.res .unit { font-size: 14px; color: var(--fg2); font-weight: 400; }
+.res .more { font-size: 13px; color: var(--fg2); }
+.warn { font-size: 13px; color: var(--fg2); margin-top: 8px; min-height: 1.5em; }
+
+/* chart */
+.chartbar { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.chartlegend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--fg2); margin: 8px 0 2px; align-items: center; }
+svg text { font-family: inherit; }
+.tick { fill: var(--muted); font-size: 11px; }
+.dlabel { font-size: 12px; font-weight: 600; }
+.tip { position: fixed; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.15); display: none; z-index: 5; color: var(--fg2); }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+.tip strong { font-variant-numeric: tabular-nums; }
+
+/* screenshots */
+figure { margin: 10px 0 18px; }
+figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; background: #fff; display: block; }
+figure img.narrow { max-width: 420px; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.notes { font-size: 13px; }
+footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lung cancer risk: Tammemägi 2011 vs. HUNT</h1>
+  <p class="lead">Two published models of a smoker's risk of lung cancer, set side by side.</p>
+
+  <div class="models">
+    <div>
+      <h3><span class="key" style="background:var(--t)"></span>Tammemägi et al. 2011, Model 2</h3>
+      <ul>
+        <li>Fitted on <b>2,596 current and former smokers</b> in lung cancer trials in British Columbia, Canada (1990–2007).</li>
+        <li><b>Only people over 40 with 20+ pack-years</b>. Mean age 58 (SD 8), mean 47 pack-years.</li>
+        <li>154 lung cancers over a median 7.7 years. Logistic regression, risk over about 8 years.</li>
+        <li>Inputs: age, sex, education, BMI, family history, pack-years, current vs. former, years since quitting, <b>FEV<sub>1</sub> % of predicted</b>.</li>
+        <li>AUC 0.77 (same cohort).</li>
+      </ul>
+    </div>
+    <div>
+      <h3><span class="key" style="background:var(--h)"></span>HUNT Lung Cancer Model (Markaki et al. 2018)</h3>
+      <ul>
+        <li>Fitted on <b>33,521 ever-smokers</b> from the HUNT2 survey, Nord-Trøndelag, Norway (1995–97).</li>
+        <li><b>Everyone aged 20+</b> was invited. Mostly light smokers: median 10 pack-years.</li>
+        <li>552 lung cancers over about 16 years, 189 of them within 6 years. The 6-year logistic model is used here.</li>
+        <li>Inputs: age, sex, pack-years, cigarettes a day, years since quitting, BMI, <b>daily cough</b>, <b>hours a day in a smoky room</b>.</li>
+        <li>AUC 0.87 within 6 years in a separate Norwegian cohort (45,341 ever-smokers).</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Differences</h3>
+  <ul>
+    <li><b>Age:</b> Tammemägi's cohort had no one under 40, so its risks for younger people are extrapolated. HUNT includes adults from 20.</li>
+    <li><b>Amount smoked:</b> Tammemägi only covers heavy smokers (20+ pack-years). HUNT is mostly light smokers, and few smoked more than 15 a day.</li>
+    <li><b>Age effect:</b> Tammemägi's risk grows by the same factor every year of age. In HUNT the age effect enters as 100/age: steep when young, flat after about 55.</li>
+    <li><b>Cigarettes a day:</b> in HUNT, with years smoked fixed, risk peaks near 12 a day and then falls. Tammemägi only uses pack-years.</li>
+    <li><b>Other inputs:</b> Tammemägi needs spirometry (FEV<sub>1</sub>); HUNT needs cough and smoke exposure instead.</li>
+    <li><b>Horizon:</b> both are shown over 6 years. Tammemägi's 8-year risk is converted: 1 − (1 − risk<sub>8</sub>)<sup>6/8</sup>.</li>
+  </ul>
+
+  <h2>Set the inputs</h2>
+  <div class="card">
+    <div class="inputs" id="inputs"></div>
+    <div class="legendline"><span class="tag t">T</span> used by Tammemägi &nbsp; <span class="tag h">H</span> used by HUNT</div>
+    <div class="results">
+      <div class="res" style="--c:var(--t)">
+        <div class="name">Tammemägi 2011, 6-year risk</div>
+        <div class="big"><span id="rt">–</span> <span class="unit">per 100,000</span></div>
+        <div class="more" id="rt2"></div>
+      </div>
+      <div class="res" style="--c:var(--h)">
+        <div class="name">HUNT, 6-year risk</div>
+        <div class="big"><span id="rh">–</span> <span class="unit">per 100,000</span></div>
+        <div class="more" id="rh2"></div>
+      </div>
+    </div>
+    <div class="warn" id="warn"></div>
+  </div>
+
+  <h2>How one input moves the risk</h2>
+  <p style="margin:0 0 4px">Pick an input. The other inputs stay as set above.</p>
+  <div class="chartbar" id="chartbar"></div>
+  <div class="chartlegend">
+    <span><span class="key" style="background:var(--t)"></span>Tammemägi 2011</span>
+    <span><span class="key" style="background:var(--h)"></span>HUNT</span>
+    <span><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--t)" stroke-width="2" stroke-dasharray="4 3"/></svg> outside Tammemägi's cohort (under 40 or under 20 pack-years)</span>
+    <span style="margin-left:auto" class="seg" id="yscale"><button data-v="lin">Linear</button><button data-v="log">Log</button></span>
+  </div>
+  <div class="card" style="padding:10px 6px 4px">
+    <svg id="chart" width="100%" height="340" role="img" aria-label="6-year risk by the selected input, both models"></svg>
+  </div>
+
+  <h2>From the papers</h2>
+  <h3><span class="key" style="background:var(--t)"></span>Tammemägi et al. 2011</h3>
+  <figure><a href="img/t_cohort.png"><img class="narrow" src="img/t_cohort.png" alt="Study design paragraph: 2,596 current and former smokers above 40 years of age who had smoked 20 pack-years or more"></a><figcaption>Who was in the cohort (Methods, p. 553).</figcaption></figure>
+  <figure><a href="img/t_table1.png"><img src="img/t_table1.png" alt="Table 1: characteristics of the study population by lung cancer status"></a><figcaption>Table 1: the cohort's age, education, BMI, smoking and FEV<sub>1</sub>.</figcaption></figure>
+  <figure><a href="img/t_appendix2.png"><img src="img/t_appendix2.png" alt="Appendix 2: Stata printout of logistic regression Model 2 with coefficients and constant"></a><figcaption>Supplementary Appendix 2: the coefficients and constant used here. Continuous inputs are centred (age 58.2, BMI 26.9, pack-years 47.2, quit time 4.7, education at high school).</figcaption></figure>
+
+  <h3><span class="key" style="background:var(--h)"></span>Markaki et al. 2018 (HUNT)</h3>
+  <figure><a href="img/h_cohort.png"><img src="img/h_cohort.png" alt="Table S1a caption: questionnaires were sent to everyone aged 20 years and older in Nord-Trøndelag County"></a><figcaption>Who was invited (Supplementary Table S1a).</figcaption></figure>
+  <figure><a href="img/h_tableS1b.png"><img src="img/h_tableS1b.png" alt="Table S1b: quartiles of age, BMI, pack-years, smoking duration and intensity by lung cancer status"></a><figcaption>Supplementary Table S1b: quartiles (a | b | c) of age, pack-years and cigarettes a day, whole HUNT2 cohort.</figcaption></figure>
+  <figure><a href="img/h_tableS12.png"><img src="img/h_tableS12.png" alt="Table S12: logistic regression model of lung cancer risk within 6 years"></a><figcaption>Supplementary Table S12: the 6-year model.</figcaption></figure>
+  <figure><a href="img/h_6yr.png"><img src="img/h_6yr.png" alt="Formula: 6 years risk of lung cancer equals 1 over 1 plus exp of minus X beta"></a><figcaption>How the 6-year risk is computed (Supplementary Methods, p. 5).</figcaption></figure>
+
+  <h2>Notes</h2>
+  <ul class="notes">
+    <li><b>HUNT coding</b> isn't fully stated in the paper. Here logs are base 10 and a zero (still smoking, no smoky room) contributes nothing. This reproduces the paper's worked example (a 40-year-old: 1.39% within 6 years).</li>
+    <li><b>HUNT pack-years coefficient:</b> Table S12 lists 1.1630, the formula in the Supplementary Methods 1.120. 1.120 is used, because it reproduces the worked example.</li>
+    <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here. A 2022 correction to the paper has not been checked.</li>
+    <li><b>Tammemägi:</b> a former smoker is someone who quit at least 1 year ago. Its sex term interacts with FEV<sub>1</sub>.</li>
+    <li>Years smoked + years since quitting is kept at most age − 8.</li>
+  </ul>
+
+  <footer>
+    Tammemägi MC, Lam SC, McWilliams AM, Sin DD. Incremental value of pulmonary function and sputum DNA image cytometry in lung cancer risk prediction. <i>Cancer Prev Res</i> 2011;4(4):552–61. <a href="https://doi.org/10.1158/1940-6207.CAPR-10-0183">doi:10.1158/1940-6207.CAPR-10-0183</a><br>
+    Markaki M, Tsamardinos I, Langhammer A, Lagani V, Hveem K, Røe OD. A validated clinical risk prediction model for lung cancer in smokers of all ages and exposure types: a HUNT study. <i>EBioMedicine</i> 2018;31:36–46. <a href="https://doi.org/10.1016/j.ebiom.2018.03.027">doi:10.1016/j.ebiom.2018.03.027</a><br>
+    Excerpts are shown for comment and research. For information only; not medical advice.
+  </footer>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+// ---------------- models ----------------
+// Tammemägi 2011 Model 2 (Supplementary Appendix 2): logistic, centred inputs, about 8-year risk.
+function tammemagi(p) {
+  const male = p.male, current = p.quit === 0 ? 1 : 0, py = p.cpd / 20 * p.yrs;
+  const OR = (male ? 9.83222 : 1)
+    * Math.pow(0.93367, p.bmi - 26.9)
+    * Math.pow(1.52211, p.fam)
+    * Math.pow(1.94112, current)
+    * Math.pow(0.98257, p.quit - 4.7)
+    * Math.pow(1.00892, py - 47.2)
+    * Math.pow(0.99384, p.fev)
+    * Math.pow(male ? 0.97246 : 1, p.fev)
+    * Math.pow(1.04652, p.age - 58.2)
+    * Math.pow(0.91241, p.edu - 3);
+  const base = 1 / (1 + Math.exp(3.534922));
+  const r8 = OR * base / (1 - base + OR * base);
+  return { r6: 1 - Math.pow(1 - r8, 6 / 8), r8 };
+}
+// HUNT 6-year logistic model (Supplementary Methods and Table S12); 16-year Cox model (Table 2).
+const lg = x => x > 0 ? Math.log10(x) : 0;
+function hunt(p) {
+  const py = p.cpd / 20 * p.yrs;
+  const xb6 = 1.18203062 + 0.316 * p.male - 1.985 * (100 / p.age) + 1.120 * lg(py) - 0.040 * p.cpd
+            - 0.240 * lg(p.quit) - 1.702 * lg(p.bmi) + 0.081 * lg(p.smk) + 0.492 * p.cough;
+  const xb16 = 0.1205819 * p.male - 2.0020557 * (100 / p.age) + 1.1630181 * lg(py) - 0.0295406 * p.cpd
+             - 0.2407998 * lg(p.quit) - 1.2462656 * lg(p.bmi) + 0.1663201 * lg(p.smk) + 0.4059355 * p.cough;
+  return { r6: 1 / (1 + Math.exp(-xb6)), r16: 1 - Math.pow(0.06, Math.exp(xb16)) };
+}
+
+// ---------------- inputs ----------------
+const EDU = ["Less than 8 years", "Some high school", "High school complete", "Technical or vocational school",
+             "Some college", "College graduate", "Postgraduate or professional"];
+const INPUTS = [
+  { key: "male", name: "Sex", type: "seg", opts: [[1, "Man"], [0, "Woman"]], m: "th" },
+  { key: "age", name: "Age", type: "range", min: 20, max: 85, step: 1, m: "th", unit: "years" },
+  { key: "cpd", name: "Cigarettes a day", type: "range", min: 1, max: 60, step: 1, m: "th" },
+  { key: "yrs", name: "Years smoked", type: "range", min: 1, max: 70, step: 1, m: "th", unit: "years" },
+  { key: "quit", name: "Years since quitting", type: "range", min: 0, max: 40, step: 1, m: "th", zero: "still smoking" },
+  { key: "bmi", name: "Body mass index", type: "range", min: 15, max: 45, step: 0.5, m: "th", dec: 1 },
+  { key: "edu", name: "Education", type: "select", opts: EDU.map((e, i) => [i + 1, e]), m: "t" },
+  { key: "fam", name: "Family history of lung cancer", type: "seg", opts: [[0, "No"], [1, "Yes"]], m: "t" },
+  { key: "fev", name: "FEV1, % of predicted", type: "range", min: 30, max: 130, step: 1, m: "t", unit: "%" },
+  { key: "cough", name: "Coughs daily (periods of the year)", type: "seg", opts: [[0, "No"], [1, "Yes"]], m: "h" },
+  { key: "smk", name: "Hours a day in a smoky room", type: "range", min: 0, max: 12, step: 0.5, m: "h", unit: "hours" },
+];
+let p = { male: 1, age: 45, cpd: 20, yrs: 25, quit: 0, bmi: 25, edu: 3, fam: 0, fev: 90, cough: 0, smk: 0 };
+let chartKey = "age", yscale = "lin";
+const $ = id => document.getElementById(id);
+const maxYrs = q => Math.max(1, q.age - 8 - q.quit);
+const fmt = v => v >= 100 ? Math.round(v).toLocaleString("en-US") : v >= 10 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2);
+const per = r => r * 1e5;
+
+function tags(m) {
+  return (m.includes("t") ? '<span class="tag t">T</span>' : "") + (m.includes("h") ? '<span class="tag h">H</span>' : "");
+}
+const box = $("inputs");
+INPUTS.forEach(inp => {
+  const d = document.createElement("div"); d.className = "ctl";
+  const lab = document.createElement("label");
+  const nm = document.createElement("span"); nm.innerHTML = inp.name.replace("FEV1", "FEV<sub>1</sub>") + " " + tags(inp.m);
+  lab.appendChild(nm);
+  if (inp.type === "range") { const b = document.createElement("b"); b.id = inp.key + "_v"; lab.appendChild(b); }
+  d.appendChild(lab);
+  if (inp.type === "range") {
+    const r = document.createElement("input");
+    Object.assign(r, { type: "range", id: inp.key, min: inp.min, max: inp.max, step: inp.step });
+    r.setAttribute("aria-label", inp.name);
+    r.addEventListener("input", () => { p[inp.key] = +r.value; update(); });
+    d.appendChild(r);
+  } else if (inp.type === "seg") {
+    const s = document.createElement("div"); s.className = "seg"; s.id = inp.key;
+    inp.opts.forEach(([v, t]) => { const b = document.createElement("button"); b.textContent = t; b.dataset.v = v;
+      b.onclick = () => { p[inp.key] = v; update(); }; s.appendChild(b); });
+    d.appendChild(s);
+  } else {
+    const s = document.createElement("select"); s.id = inp.key; s.setAttribute("aria-label", inp.name);
+    inp.opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; s.appendChild(o); });
+    s.onchange = () => { p[inp.key] = +s.value; update(); };
+    d.appendChild(s);
+  }
+  box.appendChild(d);
+});
+// chart input picker
+INPUTS.forEach(inp => {
+  const b = document.createElement("button"); b.textContent = inp.name.replace(" (periods of the year)", "");
+  b.dataset.k = inp.key; b.onclick = () => { chartKey = inp.key; update(); };
+  $("chartbar").appendChild(b);
+});
+$("yscale").querySelectorAll("button").forEach(b => b.onclick = () => { yscale = b.dataset.v; update(); });
+
+// ---------------- chart ----------------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e); return e;
+}
+function niceTicks(lo, hi, n) {
+  const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+  const t = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6));
+  return t;
+}
+const inT = q => q.age >= 40 && q.cpd / 20 * q.yrs >= 20;
+const tip = $("tip");
+function showTip(ev, title, rows) {
+  tip.replaceChildren();
+  const t = document.createElement("div"); t.textContent = title; tip.appendChild(t);
+  rows.forEach(([color, val, name]) => {
+    const r = document.createElement("div"); r.className = "row";
+    const k = document.createElement("span"); k.className = "key"; k.style.background = color; k.style.marginRight = "0";
+    const s = document.createElement("strong"); s.textContent = val;
+    const n = document.createElement("span"); n.textContent = name;
+    r.append(k, s, n); tip.appendChild(r);
+  });
+  tip.style.display = "block";
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = (ev.clientY + 14) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+function drawChart() {
+  const svg = $("chart"); svg.replaceChildren();
+  const inp = INPUTS.find(i => i.key === chartKey);
+  const W = svg.clientWidth || 840, H = 340, ml = 62, mr = 92, mt = 14, mb = 40;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  // x values: continuous range, or the categories
+  let xs, cat = inp.type !== "range";
+  if (cat) xs = inp.opts.map(o => o[0]).sort((a, b) => a - b);
+  else {
+    xs = [];
+    for (let v = inp.min; v <= inp.max + 1e-9; v += (inp.max - inp.min) / 240) xs.push(+v.toFixed(4));
+  }
+  const feasible = v => { const q = { ...p, [chartKey]: v }; return q.yrs + q.quit + 8 <= q.age; };
+  const pts = xs.filter(feasible).map(v => { const q = { ...p, [chartKey]: v }; return { v, t: per(tammemagi(q).r6), h: per(hunt(q).r6), inT: inT(q) }; });
+  const curT = per(tammemagi(p).r6), curH = per(hunt(p).r6);
+  const vals = pts.flatMap(d => [d.t, d.h]).concat([curT, curH]);
+  const log = yscale === "log";
+  let ymin, ymax, yt;
+  if (log) {
+    ymin = Math.pow(10, Math.floor(Math.log10(Math.max(Math.min(...vals), 0.01))));
+    ymax = Math.pow(10, Math.ceil(Math.log10(Math.max(...vals))));
+    yt = []; for (let e = Math.log10(ymin); e <= Math.log10(ymax) + 1e-9; e++) yt.push(Math.pow(10, e));
+  } else {
+    ymin = 0; yt = niceTicks(0, Math.max(...vals), 5); const st = yt[1] - yt[0];
+    ymax = Math.ceil(Math.max(...vals) / st) * st; yt = niceTicks(0, ymax, 5);
+  }
+  const sy = v => log ? mt + (1 - (Math.log10(Math.max(v, ymin)) - Math.log10(ymin)) / (Math.log10(ymax) - Math.log10(ymin))) * (H - mt - mb)
+                      : mt + (1 - v / ymax) * (H - mt - mb);
+  const x0 = cat ? 0 : inp.min, x1 = cat ? xs.length - 1 : inp.max;
+  const pad = cat ? 0.5 : 0;
+  const sxv = v => cat ? xs.indexOf(v) : v;
+  const sx = v => ml + (sxv(v) - x0 + pad) / (x1 - x0 + 2 * pad) * (W - ml - mr);
+  // grid and axes
+  yt.forEach(t => {
+    el("line", { x1: ml, x2: W - mr, y1: sy(t), y2: sy(t), stroke: t === 0 ? "var(--axis)" : "var(--grid)" }, svg);
+    el("text", { x: ml - 8, y: sy(t) + 4, "text-anchor": "end", class: "tick" }, svg, t === 0 ? "0" : fmt(t));
+  });
+  el("text", { x: 12, y: mt + (H - mt - mb) / 2, transform: `rotate(-90 12 ${mt + (H - mt - mb) / 2})`, "text-anchor": "middle", class: "tick" }, svg, "6-year risk per 100,000");
+  if (cat) xs.forEach(v => {
+    const o = inp.opts.find(o => o[0] === v)[1];
+    el("text", { x: sx(v), y: H - mb + 18, "text-anchor": "middle", class: "tick" }, svg, o.length > 14 && xs.length > 3 ? o.split(" ")[0] + "…" : o);
+  });
+  else niceTicks(inp.min, inp.max, 8).forEach(v => el("text", { x: sx(v), y: H - mb + 18, "text-anchor": "middle", class: "tick" }, svg, String(v)));
+  el("text", { x: ml + (W - ml - mr) / 2, y: H - 4, "text-anchor": "middle", class: "tick" }, svg, inp.name + (inp.unit && inp.unit !== "%" ? " (" + inp.unit + ")" : ""));
+
+  // series
+  const series = [["t", "var(--t)", "Tammemägi"], ["h", "var(--h)", "HUNT"]];
+  series.forEach(([k, c, name]) => {
+    if (!pts.length) return;
+    if (cat) {
+      pts.forEach(d => el("circle", { cx: sx(d.v) + (k === "t" ? -7 : 7), cy: sy(d[k]), r: 5, fill: c, stroke: "var(--card)", "stroke-width": 2,
+        ...(k === "t" && !d.inT ? { "fill-opacity": 0.45 } : {}) }, svg));
+    } else {
+      // split Tammemägi's line into solid (inside its cohort) and dashed (outside) runs
+      let run = [], runIn = null;
+      const flush = () => { if (run.length > 1) el("path", { d: run.map((q, i) => (i ? "L" : "M") + sx(q.v).toFixed(1) + "," + sy(q[k]).toFixed(1)).join(""),
+        fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round", ...(k === "t" && !runIn ? { "stroke-dasharray": "5 4" } : {}) }, svg); };
+      pts.forEach(d => {
+        const isIn = k === "t" ? d.inT : true;
+        if (runIn !== null && isIn !== runIn) { run.push(d); flush(); run = [d]; } else run.push(d);
+        runIn = isIn;
+      });
+      flush();
+      const last = pts[pts.length - 1];
+      el("text", { x: sx(last.v) + 6, y: sy(last[k]) + 4, class: "dlabel", fill: c }, svg, name);
+    }
+    // current value
+    const cur = k === "t" ? curT : curH;
+    el("circle", { cx: sx(p[chartKey]) + (cat ? (k === "t" ? -7 : 7) : 0), cy: sy(cur), r: cat ? 7 : 5, fill: "none", stroke: c, "stroke-width": 2 }, svg);
+  });
+  // hover: crosshair snaps to the nearest x
+  const cross = el("line", { y1: mt, y2: H - mb, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: ml, y: 0, width: W - ml - mr, height: H - mb, fill: "transparent" }, svg);
+  hit.addEventListener("pointermove", ev => {
+    if (!pts.length) return;
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    let best = pts[0]; pts.forEach(d => { if (Math.abs(sx(d.v) - px) < Math.abs(sx(best.v) - px)) best = d; });
+    cross.setAttribute("x1", sx(best.v)); cross.setAttribute("x2", sx(best.v)); cross.setAttribute("visibility", "visible");
+    const label = cat ? inp.opts.find(o => o[0] === best.v)[1] : (Math.round(best.v * 10) / 10) + (inp.unit ? " " + inp.unit : "");
+    showTip(ev, inp.name + ": " + label, [["var(--t)", fmt(best.t), "Tammemägi" + (best.inT ? "" : " (outside its cohort)")], ["var(--h)", fmt(best.h), "HUNT"]]);
+  });
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+// ---------------- render ----------------
+function update() {
+  p.yrs = Math.min(p.yrs, maxYrs(p));
+  INPUTS.forEach(inp => {
+    if (inp.type === "range") {
+      $(inp.key).value = p[inp.key];
+      const v = p[inp.key];
+      $(inp.key + "_v").textContent = inp.zero && v === 0 ? inp.zero : (inp.dec ? v.toFixed(inp.dec) : v) + (inp.unit === "%" ? "%" : "");
+    } else if (inp.type === "seg") {
+      $(inp.key).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === p[inp.key])));
+    } else $(inp.key).value = p[inp.key];
+  });
+  $("yrs").max = Math.max(1, p.age - 8 - p.quit);
+  $("chartbar").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === chartKey)));
+  $("yscale").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === yscale)));
+  const t = tammemagi(p), h = hunt(p), py = p.cpd / 20 * p.yrs;
+  $("rt").textContent = fmt(per(t.r6));
+  $("rt2").textContent = "about 1 in " + Math.round(1 / t.r6).toLocaleString("en-US") + " · 8-year: " + fmt(per(t.r8));
+  $("rh").textContent = fmt(per(h.r6));
+  $("rh2").textContent = "about 1 in " + Math.round(1 / h.r6).toLocaleString("en-US") + " · 16-year (Cox): " + fmt(per(h.r16));
+  const w = [];
+  w.push(py.toFixed(1) + " pack-years.");
+  if (p.age < 40 || py < 20) w.push("Outside Tammemägi's cohort (" + [p.age < 40 ? "under 40" : "", py < 20 ? "under 20 pack-years" : ""].filter(Boolean).join(", ") + "): its risk is extrapolated.");
+  $("warn").textContent = w.join(" ");
+  drawChart();
+}
+addEventListener("resize", drawChart);
+update();
+</script>
+</body>
+</html>
