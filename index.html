@@ -93,7 +93,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
       <ul>
         <li>Fitted on <b>2,596 current and former smokers</b> in lung cancer trials in British Columbia, Canada (1990–2007).</li>
         <li><b>Only people over 40 with 20+ pack-years</b>. Mean age 58 (SD 8), mean 47 pack-years.</li>
-        <li>154 lung cancers over a median 7.7 years. Logistic regression, risk over about 8 years.</li>
+        <li>139 lung cancers over a median 7.7 years (Model 2 uses 2,522 people with complete data). Logistic regression, risk over about 8 years.</li>
         <li>Inputs: age, sex, education, BMI, family history, pack-years, current vs. former, years since quitting, <b>FEV<sub>1</sub> % of predicted</b>.</li>
         <li>AUC 0.77 (same cohort).</li>
       </ul>
@@ -103,7 +103,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
       <ul>
         <li>Fitted on <b>33,521 ever-smokers</b> from the HUNT2 survey, Nord-Trøndelag, Norway (1995–97).</li>
         <li><b>Everyone aged 20+</b> was invited. Mostly light smokers: median 10 pack-years.</li>
-        <li>552 lung cancers over about 16 years, 189 of them within 6 years. The 6-year logistic model is used here.</li>
+        <li>552 lung cancers over a median 15 years, 189 of them within 6 years. The 6-year logistic model is used here.</li>
         <li>Inputs: age, sex, pack-years, cigarettes a day, years since quitting, BMI, <b>daily cough</b>, <b>hours a day in a smoky room</b>.</li>
         <li>AUC 0.87 within 6 years in a separate Norwegian cohort (45,341 ever-smokers).</li>
       </ul>
@@ -112,9 +112,9 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <h3>Differences</h3>
   <ul>
     <li><b>Age:</b> Tammemägi's cohort had no one under 40, so its risks for younger people are extrapolated. HUNT includes adults from 20.</li>
-    <li><b>Amount smoked:</b> Tammemägi only covers heavy smokers (20+ pack-years). HUNT is mostly light smokers, and few smoked more than 15 a day.</li>
-    <li><b>Age effect:</b> Tammemägi's risk grows by the same factor every year of age. In HUNT the age effect enters as 100/age: steep when young, flat after about 55.</li>
-    <li><b>Cigarettes a day:</b> in HUNT, with years smoked fixed, risk peaks near 12 a day and then falls. Tammemägi only uses pack-years.</li>
+    <li><b>Amount smoked:</b> Tammemägi only covers heavy smokers (20+ pack-years). HUNT is mostly light smokers: 3 in 4 of those who got lung cancer smoked 15 a day or fewer.</li>
+    <li><b>Age effect:</b> Tammemägi's risk grows by the same factor every year of age. In HUNT the age effect enters as 100/age: steep when young, flatter when older.</li>
+    <li><b>Cigarettes a day:</b> in HUNT, with years smoked fixed, risk peaks at about 26–28 a day and then falls; at the same pack-years, fewer cigarettes over more years is worse. Tammemägi only uses pack-years.</li>
     <li><b>Other inputs:</b> Tammemägi needs spirometry (FEV<sub>1</sub>); HUNT needs cough and smoke exposure instead.</li>
     <li><b>Horizon:</b> both are shown over 6 years. Tammemägi's 8-year risk is converted: 1 − (1 − risk<sub>8</sub>)<sup>6/8</sup>.</li>
   </ul>
@@ -158,23 +158,23 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <figure><a href="img/t_appendix2.png"><img src="img/t_appendix2.png" alt="Appendix 2: Stata printout of logistic regression Model 2 with coefficients and constant"></a><figcaption>Supplementary Appendix 2: the coefficients and constant used here. Continuous inputs are centred (age 58.2, BMI 26.9, pack-years 47.2, quit time 4.7, education at high school).</figcaption></figure>
 
   <h3><span class="key" style="background:var(--h)"></span>Markaki et al. 2018 (HUNT)</h3>
-  <figure><a href="img/h_cohort.png"><img src="img/h_cohort.png" alt="Table S1a caption: questionnaires were sent to everyone aged 20 years and older in Nord-Trøndelag County"></a><figcaption>Who was invited (Supplementary Table S1a).</figcaption></figure>
-  <figure><a href="img/h_tableS1b.png"><img src="img/h_tableS1b.png" alt="Table S1b: quartiles of age, BMI, pack-years, smoking duration and intensity by lung cancer status"></a><figcaption>Supplementary Table S1b: quartiles (a | b | c) of age, pack-years and cigarettes a day, whole HUNT2 cohort.</figcaption></figure>
-  <figure><a href="img/h_tableS12.png"><img src="img/h_tableS12.png" alt="Table S12: logistic regression model of lung cancer risk within 6 years"></a><figcaption>Supplementary Table S12: the 6-year model.</figcaption></figure>
-  <figure><a href="img/h_6yr.png"><img src="img/h_6yr.png" alt="Formula: 6 years risk of lung cancer equals 1 over 1 plus exp of minus X beta"></a><figcaption>How the 6-year risk is computed (Supplementary Methods, p. 5).</figcaption></figure>
+  <figure><a href="img/h_invite.png"><img class="narrow" src="img/h_invite.png" alt="HUNT2 invited 93,898 residents of Nord-Trøndelag County aged 20 years or more; 65,237 responded"></a><figcaption>Who was invited (Methods, section 2.1).</figcaption></figure>
+  <figure><a href="img/h_tableS1b.png"><img src="img/h_tableS1b.png" alt="Table S1b: quartiles of age, BMI, pack-years, smoking duration and intensity by lung cancer status"></a><figcaption>Supplementary Table S1b: quartiles (a | b | c) of age, pack-years and cigarettes a day. The columns include never-smokers.</figcaption></figure>
+  <figure><a href="img/h_table2.png"><img src="img/h_table2.png" alt="Table 2: the HUNT Lung Cancer Model, variables, questions, hazard ratios and beta coefficients"></a><figcaption>Table 2: the inputs and the questions behind them (16-year Cox model).</figcaption></figure>
+  <figure><a href="img/h_corr6y.png"><img src="img/h_corr6y.png" alt="Corrected 6-year logistic model with natural logs and +1 increments"></a><figcaption>The 6-year model used here, as corrected in 2022.</figcaption></figure>
+  <figure><a href="img/h_corr_examples.png"><img src="img/h_corr_examples.png" alt="Corrected worked examples: 0.44% and 0.14% within 6 years"></a><figcaption>The corrected worked examples. This page reproduces them exactly, for a man: 0.44% and 0.14% within 6 years, 1.77% and 0.84% within 16.</figcaption></figure>
 
   <h2>Notes</h2>
   <ul class="notes">
-    <li><b>HUNT coding</b> isn't fully stated in the paper. Here logs are base 10 and a zero (still smoking, no smoky room) contributes nothing. This reproduces the paper's worked example (a 40-year-old: 1.39% within 6 years).</li>
-    <li><b>HUNT pack-years coefficient:</b> Table S12 lists 1.1630, the formula in the Supplementary Methods 1.120. 1.120 is used, because it reproduces the worked example.</li>
-    <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here. A 2022 correction to the paper has not been checked.</li>
+    <li><b>HUNT formula:</b> the 2022 correction's. The original supplement left out the +1 inside the logs and rounded the coefficients, and the original paper's worked examples used base-10 logs.</li>
+    <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here.</li>
     <li><b>Tammemägi:</b> a former smoker is someone who quit at least 1 year ago. Its sex term interacts with FEV<sub>1</sub>.</li>
     <li>Years smoked + years since quitting is kept at most age − 8.</li>
   </ul>
 
   <footer>
     Tammemägi MC, Lam SC, McWilliams AM, Sin DD. Incremental value of pulmonary function and sputum DNA image cytometry in lung cancer risk prediction. <i>Cancer Prev Res</i> 2011;4(4):552–61. <a href="https://doi.org/10.1158/1940-6207.CAPR-10-0183">doi:10.1158/1940-6207.CAPR-10-0183</a><br>
-    Markaki M, Tsamardinos I, Langhammer A, Lagani V, Hveem K, Røe OD. A validated clinical risk prediction model for lung cancer in smokers of all ages and exposure types: a HUNT study. <i>EBioMedicine</i> 2018;31:36–46. <a href="https://doi.org/10.1016/j.ebiom.2018.03.027">doi:10.1016/j.ebiom.2018.03.027</a><br>
+    Markaki M, Tsamardinos I, Langhammer A, Lagani V, Hveem K, Røe OD. A validated clinical risk prediction model for lung cancer in smokers of all ages and exposure types: a HUNT study. <i>EBioMedicine</i> 2018;31:36–46. <a href="https://doi.org/10.1016/j.ebiom.2018.03.027">doi:10.1016/j.ebiom.2018.03.027</a>. Corrigendum: <i>EBioMedicine</i> 2022;82:104187. <a href="https://doi.org/10.1016/j.ebiom.2022.104187">doi:10.1016/j.ebiom.2022.104187</a><br>
     Excerpts are shown for comment and research. For information only; not medical advice.
   </footer>
 </main>
@@ -199,14 +199,15 @@ function tammemagi(p) {
   const r8 = OR * base / (1 - base + OR * base);
   return { r6: 1 - Math.pow(1 - r8, 6 / 8), r8 };
 }
-// HUNT 6-year logistic model (Supplementary Methods and Table S12); 16-year Cox model (Table 2).
-const lg = x => x > 0 ? Math.log10(x) : 0;
+// HUNT, as corrected in 2022 (eBioMedicine 82:104187): natural logs, +1 inside each log, unrounded coefficients.
+// 6-year logistic model, and 16-year Cox model.
+const ln1 = x => Math.log(x + 1);
 function hunt(p) {
   const py = p.cpd / 20 * p.yrs;
-  const xb6 = 1.18203062 + 0.316 * p.male - 1.985 * (100 / p.age) + 1.120 * lg(py) - 0.040 * p.cpd
-            - 0.240 * lg(p.quit) - 1.702 * lg(p.bmi) + 0.081 * lg(p.smk) + 0.492 * p.cough;
-  const xb16 = 0.1205819 * p.male - 2.0020557 * (100 / p.age) + 1.1630181 * lg(py) - 0.0295406 * p.cpd
-             - 0.2407998 * lg(p.quit) - 1.2462656 * lg(p.bmi) + 0.1663201 * lg(p.smk) + 0.4059355 * p.cough;
+  const xb6 = 1.18203062 + 0.31573217 * p.male - 1.98496138 * (100 / p.age) + 1.11994217 * ln1(py) - 0.04002877 * p.cpd
+            - 0.24019955 * ln1(p.quit) - 1.70238304 * ln1(p.bmi) + 0.0807242 * ln1(p.smk) + 0.49212668 * p.cough;
+  const xb16 = 0.12058192 * p.male - 2.00205575 * (100 / p.age) + 1.16301808 * ln1(py) - 0.02954059 * p.cpd
+             - 0.24079981 * ln1(p.quit) - 1.24626558 * ln1(p.bmi) + 0.16632008 * ln1(p.smk) + 0.4059355 * p.cough;
   return { r6: 1 / (1 + Math.exp(-xb6)), r16: 1 - Math.pow(0.06, Math.exp(xb16)) };
 }
 
