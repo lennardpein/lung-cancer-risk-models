@@ -276,7 +276,8 @@ const INPUTS = [
   { key: "cough", name: "Coughs daily (periods of the year)", type: "seg", opts: [[0, "No"], [1, "Yes"]], m: "h" },
   { key: "smk", name: "Hours a day in a smoky room", type: "range", min: 0, max: 12, step: 0.5, m: "h", unit: "hours" },
 ];
-let p = { male: 1, age: 45, cpd: 20, yrs: 25, quit: 0, bmi: 25, edu: 3, fam: 0, fev: 90, cough: 0, smk: 0 };
+// Default person: inside both cohorts' ranges, near their centres, with about the same risk in both models.
+let p = { male: 1, age: 55, cpd: 20, yrs: 30, quit: 0, bmi: 25, edu: 3, fam: 0, fev: 90, cough: 1, smk: 2 };
 let chartKey = "age", yscale = "lin";
 const $ = id => document.getElementById(id);
 const maxYrs = q => Math.max(1, q.age - 8 - q.quit);
@@ -395,6 +396,7 @@ function drawChart() {
 
   // series
   const series = [["t", "var(--t)", "Tammemägi"], ["h", "var(--h)", "HUNT"]];
+  const labels = [];
   series.forEach(([k, c, name]) => {
     if (!pts.length) return;
     if (cat) {
@@ -412,12 +414,20 @@ function drawChart() {
       });
       flush();
       const last = pts[pts.length - 1];
-      el("text", { x: sx(last.v) + 6, y: sy(last[k]) + 4, class: "dlabel", fill: c }, svg, name);
+      labels.push(el("text", { x: sx(last.v) + 6, y: sy(last[k]) + 4, class: "dlabel", fill: c }, svg, name));
     }
     // current value
     const cur = k === "t" ? curT : curH;
     el("circle", { cx: sx(p[chartKey]) + (cat ? (k === "t" ? -7 : 7) : 0), cy: sy(cur), r: cat ? 7 : 5, fill: "none", stroke: c, "stroke-width": 2 }, svg);
   });
+  // keep the two end labels at least 14px apart
+  if (labels.length === 2) {
+    const [a, b] = labels, ya = +a.getAttribute("y"), yb = +b.getAttribute("y");
+    if (Math.abs(ya - yb) < 14) {
+      const mid = (ya + yb) / 2, up = ya <= yb ? a : b, down = up === a ? b : a;
+      up.setAttribute("y", mid - 7); down.setAttribute("y", mid + 7);
+    }
+  }
   // hover: crosshair snaps to the nearest x
   const cross = el("line", { y1: mt, y2: H - mb, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" }, svg);
   const hit = el("rect", { x: ml, y: 0, width: W - ml - mr, height: H - mb, fill: "transparent" }, svg);
