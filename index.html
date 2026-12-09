@@ -58,6 +58,7 @@ button[aria-pressed="true"] { border-color: var(--fg2); font-weight: 600; }
 
 /* results */
 .results { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 0; }
+@media (max-width: 520px) { .results { grid-template-columns: 1fr; } }
 .res { border-top: 3px solid var(--c); padding-top: 8px; }
 .res .name { font-size: 13px; color: var(--fg2); }
 .res .big { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
@@ -65,6 +66,11 @@ button[aria-pressed="true"] { border-color: var(--fg2); font-weight: 600; }
 .res .more { font-size: 13px; color: var(--fg2); }
 .res .range { font-size: 13px; color: var(--fg2); margin-top: 4px; }
 .res .range.out { color: var(--fg); }
+.pybox { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 8px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.pylabel { font-size: 14px; font-weight: 600; }
+.pyval { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.pyhow { font-size: 13px; color: var(--fg2); }
 .warn { font-size: 13px; color: var(--fg2); margin-top: 8px; min-height: 1.5em; }
 
 /* chart */
@@ -126,7 +132,8 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
 
   <h2>Set the inputs</h2>
   <div class="card">
-    <div class="group"><h4>Both models <span class="gnote">one setting, used by both</span></h4><div class="inputs" id="inputs-th"></div></div>
+    <div class="group"><h4>Both models <span class="gnote">one setting, used by both</span></h4><div class="inputs" id="inputs-th"></div>
+      <div class="pybox"><span class="pylabel">Pack-years implied</span> <span class="pyval" id="pyval"></span> <span class="pyhow" id="pyhow"></span></div></div>
     <div class="group"><h4><span class="key" style="background:var(--t)"></span>Tammemägi only</h4><div class="inputs" id="inputs-t"></div></div>
     <div class="group"><h4><span class="key" style="background:var(--h)"></span>HUNT only</h4><div class="inputs" id="inputs-h"></div></div>
     <div class="results">
@@ -143,7 +150,6 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
         <div class="range" id="rh3"></div>
       </div>
     </div>
-    <div class="warn" id="warn"></div>
   </div>
 
   <h2>How one input moves the risk</h2>
@@ -447,7 +453,8 @@ function update() {
   $("rh").textContent = fmt(per(h.r6));
   $("rh2").textContent = "about 1 in " + Math.round(1 / h.r6).toLocaleString("en-US") + " · 16-year (Cox): " + fmt(per(h.r16));
   ["t", "h"].forEach(m => { const e = $("r" + m + "3"); e.textContent = outsideText(m, p); e.classList.toggle("out", outside(m, p).length > 0); });
-  $("warn").textContent = py.toFixed(1) + " pack-years.";
+  $("pyval").textContent = (Math.round(py * 10) / 10).toString();
+  $("pyhow").textContent = `= ${p.cpd} cigarettes a day ÷ 20 × ${p.yrs} years. Used by both models; Tammemägi's cohort had 20–82.5, HUNT's up to 37.7.`;
   drawChart();
 }
 addEventListener("resize", drawChart);
