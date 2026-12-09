@@ -464,7 +464,7 @@ function update() {
   $("rh2").textContent = "about 1 in " + Math.round(1 / h.r6).toLocaleString("en-US") + " · 16-year (Cox): " + fmt(per(h.r16));
   ["t", "h"].forEach(m => { const e = $("r" + m + "3"); e.textContent = outsideText(m, p); e.classList.toggle("out", outside(m, p).length > 0); });
   $("pyval").textContent = (Math.round(py * 10) / 10).toString();
-  $("pyhow").textContent = `= ${p.cpd} cigarettes a day ÷ 20 × ${p.yrs} years. Used by both models; Tammemägi's cohort had 20–82.5, HUNT's up to 37.7.`;
+  $("pyhow").textContent = `= ${p.cpd} cigarettes a day ÷ 20 × ${p.yrs} years.`;
   drawChart();
 }
 addEventListener("resize", drawChart);
