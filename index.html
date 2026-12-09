@@ -168,6 +168,8 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <ul class="notes">
     <li><b>HUNT formula:</b> the 2022 correction's. The original supplement left out the +1 inside the logs and rounded the coefficients, and the original paper's worked examples used base-10 logs.</li>
     <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here.</li>
+    <li><b>Cigarettes a day means the same in both:</b> the usual (HUNT: "How many cigarettes do you or did you usually smoke daily?") or average (Tammemägi) number a day while smoking, for current and former smokers. Cigars and pipes don't count in either. Both compute pack-years as cigarettes a day × years ÷ 20 (<a href="https://hunt-db.medisin.ntnu.no/hunt-db/">HUNT databank</a>, variable SmoPackYrs). Tammemägi uses cigarettes a day only through pack-years; HUNT uses it twice.</li>
+    <li><b>Small differences:</b> HUNT counts only years of <i>daily</i> smoking. For people who were also in the earlier HUNT1 survey (1984–86), HUNT's pack-years add up both surveys' amounts, while its cigarettes a day is the HUNT2 answer only. Here a single amount is used for the whole smoking history, so the two definitions coincide.</li>
     <li><b>Tammemägi:</b> a former smoker is someone who quit at least 1 year ago. Its sex term interacts with FEV<sub>1</sub>.</li>
     <li>Years smoked + years since quitting is kept at most age − 8.</li>
   </ul>
@@ -217,8 +219,8 @@ const EDU = ["Less than 8 years", "Some high school", "High school complete", "T
 const INPUTS = [
   { key: "male", name: "Sex", type: "seg", opts: [[1, "Man"], [0, "Woman"]], m: "th" },
   { key: "age", name: "Age", type: "range", min: 20, max: 85, step: 1, m: "th", unit: "years" },
-  { key: "cpd", name: "Cigarettes a day", type: "range", min: 1, max: 60, step: 1, m: "th" },
-  { key: "yrs", name: "Years smoked", type: "range", min: 1, max: 70, step: 1, m: "th", unit: "years" },
+  { key: "cpd", name: "Cigarettes a day (usual, while smoking)", short: "Cigarettes a day", type: "range", min: 1, max: 60, step: 1, m: "th" },
+  { key: "yrs", name: "Years smoked (daily)", short: "Years smoked", type: "range", min: 1, max: 70, step: 1, m: "th", unit: "years" },
   { key: "quit", name: "Years since quitting", type: "range", min: 0, max: 40, step: 1, m: "th", zero: "still smoking" },
   { key: "bmi", name: "Body mass index", type: "range", min: 15, max: 45, step: 0.5, m: "th", dec: 1 },
   { key: "edu", name: "Education", type: "select", opts: EDU.map((e, i) => [i + 1, e]), m: "t" },
@@ -266,7 +268,7 @@ INPUTS.forEach(inp => {
 });
 // chart input picker
 INPUTS.forEach(inp => {
-  const b = document.createElement("button"); b.textContent = inp.name.replace(" (periods of the year)", "");
+  const b = document.createElement("button"); b.textContent = inp.short || inp.name.replace(" (periods of the year)", "");
   b.dataset.k = inp.key; b.onclick = () => { chartKey = inp.key; update(); };
   $("chartbar").appendChild(b);
 });
@@ -347,7 +349,7 @@ function drawChart() {
     el("text", { x: sx(v), y: H - mb + 18, "text-anchor": "middle", class: "tick" }, svg, o.length > 14 && xs.length > 3 ? o.split(" ")[0] + "…" : o);
   });
   else niceTicks(inp.min, inp.max, 8).forEach(v => el("text", { x: sx(v), y: H - mb + 18, "text-anchor": "middle", class: "tick" }, svg, String(v)));
-  el("text", { x: ml + (W - ml - mr) / 2, y: H - 4, "text-anchor": "middle", class: "tick" }, svg, inp.name + (inp.unit && inp.unit !== "%" ? " (" + inp.unit + ")" : ""));
+  el("text", { x: ml + (W - ml - mr) / 2, y: H - 4, "text-anchor": "middle", class: "tick" }, svg, (inp.short || inp.name) + (inp.unit && inp.unit !== "%" ? " (" + inp.unit + ")" : ""));
 
   // series
   const series = [["t", "var(--t)", "Tammemägi"], ["h", "var(--h)", "HUNT"]];
