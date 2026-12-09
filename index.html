@@ -63,6 +63,8 @@ button[aria-pressed="true"] { border-color: var(--fg2); font-weight: 600; }
 .res .big { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .res .unit { font-size: 14px; color: var(--fg2); font-weight: 400; }
 .res .more { font-size: 13px; color: var(--fg2); }
+.res .range { font-size: 13px; color: var(--fg2); margin-top: 4px; }
+.res .range.out { color: var(--fg); }
 .warn { font-size: 13px; color: var(--fg2); margin-top: 8px; min-height: 1.5em; }
 
 /* chart */
@@ -132,11 +134,13 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
         <div class="name">Tammemägi 2011, 6-year risk</div>
         <div class="big"><span id="rt">–</span> <span class="unit">per 100,000</span></div>
         <div class="more" id="rt2"></div>
+        <div class="range" id="rt3"></div>
       </div>
       <div class="res" style="--c:var(--h)">
         <div class="name">HUNT, 6-year risk</div>
         <div class="big"><span id="rh">–</span> <span class="unit">per 100,000</span></div>
         <div class="more" id="rh2"></div>
+        <div class="range" id="rh3"></div>
       </div>
     </div>
     <div class="warn" id="warn"></div>
@@ -148,7 +152,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <div class="chartlegend">
     <span><span class="key" style="background:var(--t)"></span>Tammemägi 2011</span>
     <span><span class="key" style="background:var(--h)"></span>HUNT</span>
-    <span><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--t)" stroke-width="2" stroke-dasharray="4 3"/></svg> outside Tammemägi's cohort (under 40 or under 20 pack-years)</span>
+    <span><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--fg2)" stroke-width="2" stroke-dasharray="4 3"/></svg> dashed: outside that model's cohort range (see Notes)</span>
     <span style="margin-left:auto" class="seg" id="yscale"><button data-v="lin">Linear</button><button data-v="log">Log</button></span>
   </div>
   <div class="card" style="padding:10px 6px 4px">
@@ -171,6 +175,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <h2>Notes</h2>
   <ul class="notes">
     <li><b>HUNT formula:</b> the 2022 correction's. The original supplement left out the +1 inside the logs and rounded the coefficients, and the original paper's worked examples used base-10 logs.</li>
+    <li><b>Cohort ranges</b> (dashed lines, and the lines under each risk): neither paper publishes the minimum and maximum of each input, so the ranges are approximate. Tammemägi: its entry criteria and mean ± 2 SD from Table 1 (age 40–74, pack-years 20–82.5, BMI 18.3–35.5, years since quitting 0–22, FEV<sub>1</sub> 46–129%). HUNT: its entry criterion and quartiles ± 1.5 × the interquartile range from Supplementary Table S9 (age 20+, pack-years up to 37.7, cigarettes a day up to 27, years since quitting up to 30, BMI 16–36, smoky-room hours up to 10).</li>
     <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here.</li>
     <li><b>Shared inputs</b> are defined the same way in both papers, so one setting drives both models: sex, age, cigarettes a day, years smoked, BMI, and years since quitting (0 = still smoking; Tammemägi counts someone as a former smoker after 1 year).</li>
     <li><b>Cigarettes a day means the same in both:</b> the usual (HUNT: "How many cigarettes do you or did you usually smoke daily?") or average (Tammemägi) number a day while smoking, for current and former smokers. Both count cigarettes only. Both compute pack-years as cigarettes a day × years ÷ 20 (<a href="https://hunt-db.medisin.ntnu.no/hunt-db/">HUNT databank</a>, variable SmoPackYrs). Tammemägi uses cigarettes a day only through pack-years; HUNT uses it twice.</li>
@@ -217,6 +222,36 @@ function hunt(p) {
   const xb16 = 0.12058192 * p.male - 2.00205575 * (100 / p.age) + 1.16301808 * ln1(py) - 0.02954059 * p.cpd
              - 0.24079981 * ln1(p.quit) - 1.24626558 * ln1(p.bmi) + 0.16632008 * ln1(p.smk) + 0.4059355 * p.cough;
   return { r6: 1 / (1 + Math.exp(-xb6)), r16: 1 - Math.pow(0.06, Math.exp(xb16)) };
+}
+
+// ---------------- cohort ranges ----------------
+// Where each model's cohort had its data. Neither paper publishes minimum and maximum, so:
+// Tammemägi: entry criteria (over 40, 20+ pack-years) and mean ± 2 SD from its Table 1;
+// HUNT: entry criterion (20+) and quartiles ± 1.5 × interquartile range from Supplementary Table S9 (33,521 ever-smokers).
+const RANGES = {
+  t: [
+    { name: "age", get: q => q.age, lo: 40, hi: 74 },                      // entry: over 40; 58.2 ± 2 × 7.92
+    { name: "pack-years", get: q => q.cpd / 20 * q.yrs, lo: 20, hi: 82.5 }, // entry: 20+; 47.2 ± 2 × 17.66
+    { name: "BMI", get: q => q.bmi, lo: 18.3, hi: 35.5 },                   // 26.87 ± 2 × 4.31
+    { name: "years since quitting", get: q => q.quit, lo: 0, hi: 22 },      // former smokers: 8.67 ± 2 × 6.78
+    { name: "FEV1", get: q => q.fev, lo: 46.3, hi: 128.8, unit: "%" },      // 87.54 ± 2 × 20.63
+  ],
+  h: [
+    { name: "age", get: q => q.age, lo: 20, hi: 97.5 },                     // entry: 20+; quartiles 38.0 | 61.8
+    { name: "pack-years", get: q => q.cpd / 20 * q.yrs, lo: 0, hi: 37.7 },  // quartiles 4.9 | 18.0
+    { name: "cigarettes a day", get: q => q.cpd, lo: 0, hi: 27 },           // quartiles 7 | 15
+    { name: "years since quitting", get: q => q.quit, lo: 0, hi: 30 },      // quartiles 0 | 12
+    { name: "BMI", get: q => q.bmi, lo: 16, hi: 36 },                       // quartiles 23.5 | 28.5
+    { name: "smoky-room hours", get: q => q.smk, lo: 0, hi: 10 },           // quartiles 0 | 4
+  ],
+};
+const outside = (m, q) => RANGES[m].filter(r => r.get(q) < r.lo || r.get(q) > r.hi);
+const rnum = v => String(Math.round(v * 10) / 10);
+function outsideText(m, q) {
+  const o = outside(m, q);
+  if (!o.length) return "All inputs inside its cohort's range.";
+  const span = r => r.lo <= 0 ? "up to " + rnum(r.hi) : r.hi >= 95 ? rnum(r.lo) + "+" : rnum(r.lo) + "–" + rnum(r.hi);
+  return "Outside its cohort for " + o.map(r => `${r.name} (${rnum(r.get(q))}${r.unit || ""}; cohort ${span(r)})`).join(", ") + ": extrapolated.";
 }
 
 // ---------------- inputs ----------------
@@ -290,7 +325,6 @@ function niceTicks(lo, hi, n) {
   const t = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6));
   return t;
 }
-const inT = q => q.age >= 40 && q.cpd / 20 * q.yrs >= 20;
 const tip = $("tip");
 function showTip(ev, title, rows) {
   tip.replaceChildren();
@@ -321,7 +355,7 @@ function drawChart() {
     for (let v = inp.min; v <= inp.max + 1e-9; v += (inp.max - inp.min) / 240) xs.push(+v.toFixed(4));
   }
   const feasible = v => { const q = { ...p, [chartKey]: v }; return q.yrs + q.quit + 8 <= q.age; };
-  const pts = xs.filter(feasible).map(v => { const q = { ...p, [chartKey]: v }; return { v, t: per(tammemagi(q).r6), h: per(hunt(q).r6), inT: inT(q) }; });
+  const pts = xs.filter(feasible).map(v => { const q = { ...p, [chartKey]: v }; return { v, t: per(tammemagi(q).r6), h: per(hunt(q).r6), in_t: !outside("t", q).length, in_h: !outside("h", q).length }; });
   const curT = per(tammemagi(p).r6), curH = per(hunt(p).r6);
   const vals = pts.flatMap(d => [d.t, d.h]).concat([curT, curH]);
   const log = yscale === "log";
@@ -359,14 +393,14 @@ function drawChart() {
     if (!pts.length) return;
     if (cat) {
       pts.forEach(d => el("circle", { cx: sx(d.v) + (k === "t" ? -7 : 7), cy: sy(d[k]), r: 5, fill: c, stroke: "var(--card)", "stroke-width": 2,
-        ...(k === "t" && !d.inT ? { "fill-opacity": 0.45 } : {}) }, svg));
+        ...(!d["in_" + k] ? { "fill-opacity": 0.35 } : {}) }, svg));
     } else {
-      // split Tammemägi's line into solid (inside its cohort) and dashed (outside) runs
+      // split each line into solid runs (inside that model's cohort range) and dashed runs (outside)
       let run = [], runIn = null;
       const flush = () => { if (run.length > 1) el("path", { d: run.map((q, i) => (i ? "L" : "M") + sx(q.v).toFixed(1) + "," + sy(q[k]).toFixed(1)).join(""),
-        fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round", ...(k === "t" && !runIn ? { "stroke-dasharray": "5 4" } : {}) }, svg); };
+        fill: "none", stroke: c, "stroke-width": 2, "stroke-linejoin": "round", ...(!runIn ? { "stroke-dasharray": "5 4" } : {}) }, svg); };
       pts.forEach(d => {
-        const isIn = k === "t" ? d.inT : true;
+        const isIn = d["in_" + k];
         if (runIn !== null && isIn !== runIn) { run.push(d); flush(); run = [d]; } else run.push(d);
         runIn = isIn;
       });
@@ -387,7 +421,7 @@ function drawChart() {
     let best = pts[0]; pts.forEach(d => { if (Math.abs(sx(d.v) - px) < Math.abs(sx(best.v) - px)) best = d; });
     cross.setAttribute("x1", sx(best.v)); cross.setAttribute("x2", sx(best.v)); cross.setAttribute("visibility", "visible");
     const label = cat ? inp.opts.find(o => o[0] === best.v)[1] : (Math.round(best.v * 10) / 10) + (inp.unit ? " " + inp.unit : "");
-    showTip(ev, inp.name + ": " + label, [["var(--t)", fmt(best.t), "Tammemägi" + (best.inT ? "" : " (outside its cohort)")], ["var(--h)", fmt(best.h), "HUNT"]]);
+    showTip(ev, inp.name + ": " + label, [["var(--t)", fmt(best.t), "Tammemägi" + (best.in_t ? "" : " (outside its cohort)")], ["var(--h)", fmt(best.h), "HUNT" + (best.in_h ? "" : " (outside its cohort)")]]);
   });
   hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
 }
@@ -412,10 +446,8 @@ function update() {
   $("rt2").textContent = "about 1 in " + Math.round(1 / t.r6).toLocaleString("en-US") + " · 8-year: " + fmt(per(t.r8));
   $("rh").textContent = fmt(per(h.r6));
   $("rh2").textContent = "about 1 in " + Math.round(1 / h.r6).toLocaleString("en-US") + " · 16-year (Cox): " + fmt(per(h.r16));
-  const w = [];
-  w.push(py.toFixed(1) + " pack-years.");
-  if (p.age < 40 || py < 20) w.push("Outside Tammemägi's cohort (" + [p.age < 40 ? "under 40" : "", py < 20 ? "under 20 pack-years" : ""].filter(Boolean).join(", ") + "): its risk is extrapolated.");
-  $("warn").textContent = w.join(" ");
+  ["t", "h"].forEach(m => { const e = $("r" + m + "3"); e.textContent = outsideText(m, p); e.classList.toggle("out", outside(m, p).length > 0); });
+  $("warn").textContent = py.toFixed(1) + " pack-years.";
   drawChart();
 }
 addEventListener("resize", drawChart);
