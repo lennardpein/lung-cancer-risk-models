@@ -94,32 +94,32 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
     <div>
       <h3><span class="key" style="background:var(--t)"></span>Tammemägi et al. 2011, Model 2</h3>
       <ul>
-        <li>Fitted on <b>2,596 current and former smokers</b> in lung cancer trials in British Columbia, Canada (1990–2007).</li>
+        <li>Fitted on <b>2,596 current and former smokers</b> in lung cancer chemoprevention trials and biomarker studies in British Columbia, Canada (1990–2007).</li>
         <li><b>Only people over 40 with 20+ pack-years</b>. Mean age 58 (SD 8), mean 47 pack-years.</li>
-        <li>139 lung cancers over a median 7.7 years (Model 2 uses 2,522 people with complete data). Logistic regression, risk over about 8 years.</li>
+        <li>139 lung cancers over a median 7.7 years. Model 2 was fitted on 2,522 participants. Logistic regression; the paper reads its predictions as 8-year risks.</li>
         <li>Inputs: age, sex, education, BMI, family history, pack-years, current vs. former, years since quitting, <b>FEV<sub>1</sub> % of predicted</b>.</li>
-        <li>AUC 0.77 (same cohort).</li>
+        <li>AUC 0.77 in the same cohort (C-statistic 0.75 after correcting for overfitting). The paper doesn't test it in another cohort.</li>
       </ul>
     </div>
     <div>
       <h3><span class="key" style="background:var(--h)"></span>HUNT Lung Cancer Model (Markaki et al. 2018)</h3>
       <ul>
-        <li>Fitted on <b>33,521 ever-smokers</b> from the HUNT2 survey, Nord-Trøndelag, Norway (1995–97).</li>
+        <li>Fitted on <b>33,521 ever-smokers</b> (ever smoked daily) from the HUNT2 survey, Nord-Trøndelag, Norway (1995–97).</li>
         <li><b>Everyone aged 20+</b> was invited. Mostly light smokers: median 10 pack-years.</li>
         <li>552 lung cancers over a median 15 years, 189 of them within 6 years. The 6-year logistic model is used here.</li>
         <li>Inputs: age, sex, pack-years, cigarettes a day, years since quitting, BMI, <b>daily cough</b>, <b>hours a day in a smoky room</b>.</li>
-        <li>AUC 0.87 within 6 years in a separate Norwegian cohort (45,341 ever-smokers).</li>
+        <li>The main (16-year Cox) model: AUC 0.87 within 6 years in a separate Norwegian cohort (CONOR, 45,341 ever-smokers). The 6-year model used here: AUC 0.87 in HUNT2 itself (Table S12); no external test is reported for it.</li>
       </ul>
     </div>
   </div>
   <h3>Differences</h3>
   <ul>
     <li><b>Age:</b> Tammemägi's cohort had no one under 40, so its risks for younger people are extrapolated. HUNT includes adults from 20.</li>
-    <li><b>Amount smoked:</b> Tammemägi only covers heavy smokers (20+ pack-years). HUNT is mostly light smokers: 3 in 4 of those who got lung cancer smoked 15 a day or fewer.</li>
-    <li><b>Age effect:</b> Tammemägi's risk grows by the same factor every year of age. In HUNT the age effect enters as 100/age: steep when young, flatter when older.</li>
-    <li><b>Cigarettes a day:</b> in HUNT, with years smoked fixed, risk peaks at about 26–28 a day and then falls; at the same pack-years, fewer cigarettes over more years is worse. Tammemägi only uses pack-years.</li>
+    <li><b>Amount smoked:</b> Tammemägi only covers heavy smokers (20+ pack-years). HUNT is mostly light smokers: median 10 pack-years, and 64% of the ever-smokers who got lung cancer had under 30.</li>
+    <li><b>Age effect:</b> in Tammemägi the odds of lung cancer rise by 4.7% with every year of age. In HUNT the age effect enters as 100/age: steep when young, flatter when older.</li>
+    <li><b>Cigarettes a day:</b> in HUNT, with years smoked fixed, risk peaks at about 26–28 a day and then falls (this follows from the formula); at the same pack-years, fewer cigarettes over more years is worse. Tammemägi only uses pack-years.</li>
     <li><b>Other inputs:</b> Tammemägi needs spirometry (FEV<sub>1</sub>); HUNT needs cough and smoke exposure instead.</li>
-    <li><b>Horizon:</b> both are shown over 6 years. Tammemägi's 8-year risk is converted: 1 − (1 − risk<sub>8</sub>)<sup>6/8</sup>.</li>
+    <li><b>Horizon:</b> both are shown over 6 years. Tammemägi's 8-year risk is converted here as 1 − (1 − risk<sub>8</sub>)<sup>6/8</sup>, assuming the yearly risk is constant. That conversion is ours, not the paper's.</li>
   </ul>
 
   <h2>Set the inputs</h2>
@@ -159,10 +159,10 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
   <h3><span class="key" style="background:var(--t)"></span>Tammemägi et al. 2011</h3>
   <figure><a href="img/t_cohort.png"><img class="narrow" src="img/t_cohort.png" alt="Study design paragraph: 2,596 current and former smokers above 40 years of age who had smoked 20 pack-years or more"></a><figcaption>Who was in the cohort (Methods, p. 553).</figcaption></figure>
   <figure><a href="img/t_table1.png"><img src="img/t_table1.png" alt="Table 1: characteristics of the study population by lung cancer status"></a><figcaption>Table 1: the cohort's age, education, BMI, smoking and FEV<sub>1</sub>.</figcaption></figure>
-  <figure><a href="img/t_appendix2.png"><img src="img/t_appendix2.png" alt="Appendix 2: Stata printout of logistic regression Model 2 with coefficients and constant"></a><figcaption>Supplementary Appendix 2: the coefficients and constant used here. Continuous inputs are centred (age 58.2, BMI 26.9, pack-years 47.2, quit time 4.7, education at high school).</figcaption></figure>
+  <figure><a href="img/t_appendix2.png"><img src="img/t_appendix2.png" alt="Appendix 2: Stata printout of logistic regression Model 2 with coefficients and constant"></a><figcaption>Supplementary Appendix 2: the coefficients and constant used here. Age, BMI, pack-years and quit time are centred on the cohort means (58.2, 26.9, 47.2, 4.7) and education on high school; FEV<sub>1</sub> is not centred.</figcaption></figure>
 
   <h3><span class="key" style="background:var(--h)"></span>Markaki et al. 2018 (HUNT)</h3>
-  <figure><a href="img/h_invite.png"><img class="narrow" src="img/h_invite.png" alt="HUNT2 invited 93,898 residents of Nord-Trøndelag County aged 20 years or more; 65,237 responded"></a><figcaption>Who was invited (Methods, section 2.1).</figcaption></figure>
+  <figure><a href="img/h_invite.png"><img class="narrow" src="img/h_invite.png" alt="HUNT2 invited 93,898 residents of Nord-Trøndelag County aged 20 years or more; 65,237 responded"></a><figcaption>Who was invited (Methods, section 2.2).</figcaption></figure>
   <figure><a href="img/h_tableS1b.png"><img src="img/h_tableS1b.png" alt="Table S1b: quartiles of age, BMI, pack-years, smoking duration and intensity by lung cancer status"></a><figcaption>Supplementary Table S1b: quartiles (a | b | c) of age, pack-years and cigarettes a day. The columns include never-smokers.</figcaption></figure>
   <figure><a href="img/h_table2.png"><img src="img/h_table2.png" alt="Table 2: the HUNT Lung Cancer Model, variables, questions, hazard ratios and beta coefficients"></a><figcaption>Table 2: the inputs and the questions behind them (16-year Cox model).</figcaption></figure>
   <figure><a href="img/h_corr6y.png"><img src="img/h_corr6y.png" alt="Corrected 6-year logistic model with natural logs and +1 increments"></a><figcaption>The 6-year model used here, as corrected in 2022.</figcaption></figure>
@@ -173,7 +173,7 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
     <li><b>HUNT formula:</b> the 2022 correction's. The original supplement left out the +1 inside the logs and rounded the coefficients, and the original paper's worked examples used base-10 logs.</li>
     <li><b>HUNT truncation:</b> before fitting, HUNT moved inputs below the 1st and above the 99th percentile to those cut-offs. The cut-offs aren't published, so they aren't applied here.</li>
     <li><b>Shared inputs</b> are defined the same way in both papers, so one setting drives both models: sex, age, cigarettes a day, years smoked, BMI, and years since quitting (0 = still smoking; Tammemägi counts someone as a former smoker after 1 year).</li>
-    <li><b>Cigarettes a day means the same in both:</b> the usual (HUNT: "How many cigarettes do you or did you usually smoke daily?") or average (Tammemägi) number a day while smoking, for current and former smokers. Cigars and pipes don't count in either. Both compute pack-years as cigarettes a day × years ÷ 20 (<a href="https://hunt-db.medisin.ntnu.no/hunt-db/">HUNT databank</a>, variable SmoPackYrs). Tammemägi uses cigarettes a day only through pack-years; HUNT uses it twice.</li>
+    <li><b>Cigarettes a day means the same in both:</b> the usual (HUNT: "How many cigarettes do you or did you usually smoke daily?") or average (Tammemägi) number a day while smoking, for current and former smokers. Both count cigarettes only. Both compute pack-years as cigarettes a day × years ÷ 20 (<a href="https://hunt-db.medisin.ntnu.no/hunt-db/">HUNT databank</a>, variable SmoPackYrs). Tammemägi uses cigarettes a day only through pack-years; HUNT uses it twice.</li>
     <li><b>Small differences:</b> HUNT counts only years of <i>daily</i> smoking. For people who were also in the earlier HUNT1 survey (1984–86), HUNT's pack-years add up both surveys' amounts, while its cigarettes a day is the HUNT2 answer only. Here a single amount is used for the whole smoking history, so the two definitions coincide.</li>
     <li><b>Tammemägi:</b> a former smoker is someone who quit at least 1 year ago. Its sex term interacts with FEV<sub>1</sub>.</li>
     <li>Years smoked + years since quitting is kept at most age − 8.</li>
@@ -189,21 +189,22 @@ footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
 
 <script>
 // ---------------- models ----------------
-// Tammemägi 2011 Model 2 (Supplementary Appendix 2): logistic, centred inputs, about 8-year risk.
+// Tammemägi 2011 Model 2 (Supplementary Appendix 2): logistic regression with the published coefficients.
+// Age, BMI, pack-years and quit time are centred on the cohort means, education on high school (level 3); FEV1 is not.
 function tammemagi(p) {
   const male = p.male, current = p.quit === 0 ? 1 : 0, py = p.cpd / 20 * p.yrs;
-  const OR = (male ? 9.83222 : 1)
-    * Math.pow(0.93367, p.bmi - 26.9)
-    * Math.pow(1.52211, p.fam)
-    * Math.pow(1.94112, current)
-    * Math.pow(0.98257, p.quit - 4.7)
-    * Math.pow(1.00892, py - 47.2)
-    * Math.pow(0.99384, p.fev)
-    * Math.pow(male ? 0.97246 : 1, p.fev)
-    * Math.pow(1.04652, p.age - 58.2)
-    * Math.pow(0.91241, p.edu - 3);
-  const base = 1 / (1 + Math.exp(3.534922));
-  const r8 = OR * base / (1 - base + OR * base);
+  const xb = -3.534922
+    + 0.0454658 * (p.age - 58.2)
+    - 0.0916623 * (p.edu - 3)
+    - 0.0686361 * (p.bmi - 26.9)
+    + 0.4200975 * p.fam
+    + 0.0088849 * (py - 47.2)
+    + 0.6632661 * current
+    - 0.0175864 * (p.quit - 4.7)
+    + 2.285665 * male
+    - 0.0061832 * p.fev
+    - 0.0279219 * male * p.fev;
+  const r8 = 1 / (1 + Math.exp(-xb));
   return { r6: 1 - Math.pow(1 - r8, 6 / 8), r8 };
 }
 // HUNT, as corrected in 2022 (eBioMedicine 82:104187): natural logs, +1 inside each log, unrounded coefficients.
