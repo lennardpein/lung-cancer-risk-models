@@ -4,9 +4,9 @@ A static page comparing two published lung cancer risk models, served at https:/
 
 - `src/index.html`: the page, with both models in JavaScript. Edit this one.
 - `src/img/`: excerpts from the two papers (sources cited on the page)
-- `index.html`: what GitHub Pages serves. It is built from `src/` and encrypted, so don't edit it by hand.
+- `docs/`: the only folder GitHub Pages serves (so `src/` stays unpublished). `docs/index.html` is built from `src/` and encrypted, so don't edit it by hand.
 
-After editing `src/`, rebuild and commit `index.html`:
+After editing `src/`, rebuild and commit `docs/index.html`:
 
 ```
 PASSWORD=... node build.mjs

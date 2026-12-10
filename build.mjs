@@ -1,4 +1,4 @@
-// Builds the published index.html: src/index.html, with its images inlined, encrypted with a password.
+// Builds the published docs/index.html: src/index.html, with its images inlined, encrypted with a password.
 // The page is static (GitHub Pages), so the password can't be checked on a server. Instead the whole
 // page is encrypted (PBKDF2-SHA256 -> AES-256-GCM) and the browser decrypts it once the password is typed.
 //
@@ -88,5 +88,5 @@ if (saved) unlock(saved).catch(() => sessionStorage.removeItem("pw"));
 </body>
 </html>
 `;
-writeFileSync("index.html", page);
-console.log(`Wrote index.html (${(page.length / 1e6).toFixed(1)} MB)`);
+writeFileSync("docs/index.html", page);
+console.log(`Wrote docs/index.html (${(page.length / 1e6).toFixed(1)} MB)`);
